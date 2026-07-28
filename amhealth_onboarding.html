@@ -1,0 +1,658 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--g:#069668;--gl:rgba(6,150,104,0.08);--gb:rgba(6,150,104,0.25)}
+.shell{max-width:540px;margin:0 auto;padding:2rem 1rem 4rem;font-family:var(--font-sans)}
+.top-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
+.logo-text{font-size:15px;font-weight:500;color:var(--g);letter-spacing:.08em;text-transform:uppercase}
+.pct-label{font-size:13px;color:var(--text-secondary)}
+.prog{height:2px;background:var(--border);border-radius:2px;margin-bottom:.5rem;overflow:hidden}
+.prog-fill{height:100%;background:var(--g);border-radius:2px;transition:width .4s ease}
+.prog-msg{font-size:11px;color:var(--g);font-weight:500;min-height:16px;margin-bottom:2rem;transition:opacity .3s}
+.step{display:none}
+.step.on{display:block;animation:up .3s ease}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.tag{font-size:11px;font-weight:500;color:var(--g);letter-spacing:.12em;text-transform:uppercase;margin-bottom:.4rem}
+.ttl{font-size:24px;font-weight:500;color:var(--text-primary);line-height:1.25;margin-bottom:.4rem}
+.sub{font-size:14px;color:var(--text-secondary);line-height:1.6;margin-bottom:1.75rem}
+.g{margin-bottom:1.1rem}
+.lbl{display:block;font-size:12px;font-weight:500;color:var(--text-secondary);margin-bottom:5px}
+input[type=text],input[type=email],input[type=tel],input[type=number],select,textarea{
+  width:100%;padding:0 12px;height:42px;border-radius:var(--radius);
+  border:0.5px solid var(--border-strong);background:var(--surface-2);
+  color:var(--text-primary);font-size:15px;font-family:var(--font-sans);outline:none;transition:border-color .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--g);box-shadow:0 0 0 3px rgba(6,150,104,.1)}
+input.err,select.err,textarea.err{border-color:#e24b4a}
+textarea{height:80px;padding:10px 12px;resize:none}
+select{-webkit-appearance:none;cursor:pointer}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opts{display:flex;flex-direction:column;gap:7px}
+.opts2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.ob{border:0.5px solid var(--border-strong);border-radius:var(--radius);
+  padding:11px 14px;background:var(--surface-2);color:var(--text-primary);
+  font-size:14px;font-family:var(--font-sans);text-align:left;cursor:pointer;transition:all .15s;line-height:1.3}
+.ob:hover{border-color:var(--g);background:var(--gl)}
+.ob.on{border-color:var(--g);background:var(--gl);color:var(--g);font-weight:500}
+.ck{display:flex;align-items:flex-start;gap:10px;cursor:pointer;
+  padding:10px 13px;border:0.5px solid var(--border);border-radius:var(--radius);transition:all .15s}
+.ck:hover{border-color:var(--g)}
+.ck.on{border-color:var(--g);background:var(--gl)}
+.ck input[type=checkbox]{margin-top:2px;accent-color:var(--g);width:15px;height:15px;flex-shrink:0;cursor:pointer}
+.ck span{font-size:14px;color:var(--text-primary)}
+.err-msg{font-size:12px;color:#e24b4a;margin-top:4px;display:none}
+.err-msg.show{display:block}
+.acts{display:flex;gap:10px;margin-top:2rem;align-items:center;flex-wrap:wrap}
+.bn{background:var(--g);color:#fff;border:none;border-radius:50px;
+  padding:12px 28px;font-size:15px;font-weight:500;font-family:var(--font-sans);cursor:pointer;transition:opacity .15s}
+.bn:hover{opacity:.87}
+.bb{background:none;border:none;padding:12px 8px;font-size:14px;color:var(--text-secondary);font-family:var(--font-sans);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.bb:hover{color:var(--text-primary)}
+.bb-back{background:none;border:0.5px solid var(--border-strong);border-radius:50px;
+  padding:12px 22px;font-size:15px;color:var(--text-secondary);font-family:var(--font-sans);cursor:pointer}
+.bb-back:hover{border-color:var(--border-stronger)}
+
+/* PLANS */
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:1.5rem 0}
+.pc{border:0.5px solid var(--border-strong);border-radius:12px;padding:1.4rem;background:var(--surface-2);position:relative}
+.pc.feat{border:1.5px solid var(--g)}
+.pbadge{position:absolute;top:-10px;left:50%;transform:translateX(-50%);
+  background:var(--g);color:#fff;font-size:11px;font-weight:500;
+  letter-spacing:.07em;text-transform:uppercase;padding:3px 12px;border-radius:50px;white-space:nowrap}
+.pname{font-size:11px;font-weight:500;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.4rem}
+.pprice{font-size:30px;font-weight:500;color:var(--text-primary)}
+.pprice span{font-size:14px;color:var(--text-secondary);font-weight:400}
+.pdesc{font-size:13px;color:var(--text-secondary);margin:.6rem 0 1rem;line-height:1.5}
+.pf{display:flex;align-items:flex-start;gap:7px;font-size:13px;color:var(--text-primary);margin-bottom:7px}
+.pf i{color:var(--g);font-size:14px;margin-top:1px;flex-shrink:0}
+.pbtn{display:block;width:100%;text-align:center;margin-top:1.3rem;padding:10px;
+  border-radius:50px;font-size:14px;font-weight:500;font-family:var(--font-sans);
+  cursor:pointer;transition:all .15s;border:0.5px solid var(--g);background:#fff;color:var(--g)}
+.pc.feat .pbtn{background:var(--g);color:#fff}
+.pbtn:hover{opacity:.85}
+.later-link{text-align:center;margin-top:.5rem}
+.later-link button{background:none;border:none;font-size:13px;color:var(--text-secondary);cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-family:var(--font-sans)}
+.later-link button:hover{color:var(--text-primary)}
+
+/* STRIPE MOCK */
+.stripe-modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:center;justify-content:center}
+.stripe-modal-bg.show{display:flex}
+.stripe-box{background:#fff;border-radius:12px;padding:2rem;width:90%;max-width:400px;position:relative}
+.stripe-notice{background:#f0f4ff;border-radius:8px;padding:10px 14px;font-size:12px;color:#4b5563;margin-bottom:1.25rem;line-height:1.5;border:0.5px solid #c7d2fe}
+.stripe-notice strong{color:#1e40af}
+.stripe-logo{font-size:12px;color:#635bff;font-weight:600;letter-spacing:.05em;margin-bottom:1rem;display:flex;align-items:center;gap:6px}
+.stripe-logo i{font-size:16px}
+.stripe-title{font-size:18px;font-weight:500;color:#0d0d0d;margin-bottom:.25rem}
+.stripe-sub{font-size:13px;color:#6b7280;margin-bottom:1.5rem}
+.stripe-field{margin-bottom:1rem}
+.stripe-lbl{font-size:12px;font-weight:500;color:#374151;margin-bottom:5px;display:block}
+.stripe-input{width:100%;padding:0 12px;height:40px;border-radius:6px;border:1px solid #d1d5db;font-size:14px;font-family:inherit;outline:none;color:#0d0d0d}
+.stripe-input:focus{border-color:#635bff;box-shadow:0 0 0 3px rgba(99,91,255,.1)}
+.stripe-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stripe-btn{width:100%;background:#635bff;color:#fff;border:none;border-radius:6px;padding:12px;font-size:15px;font-weight:500;font-family:inherit;cursor:pointer;margin-top:.5rem;transition:opacity .15s}
+.stripe-btn:hover{opacity:.9}
+.stripe-close{position:absolute;top:14px;right:14px;background:none;border:none;cursor:pointer;color:#6b7280;font-size:20px;line-height:1}
+.stripe-secure{display:flex;align-items:center;gap:5px;font-size:11px;color:#9ca3af;margin-top:.75rem;justify-content:center}
+
+/* TY */
+.ty{display:none}
+.ty.on{display:block;animation:up .4s ease}
+.ty-head{text-align:center;padding:1.5rem 0 1rem}
+.ty-ico{width:52px;height:52px;border-radius:50%;background:var(--gl);
+  color:var(--g);display:flex;align-items:center;justify-content:center;
+  margin:0 auto 1rem;font-size:22px}
+.ty-t{font-size:26px;font-weight:500;color:var(--text-primary);margin-bottom:.4rem}
+.ty-s{font-size:14px;color:var(--text-secondary);line-height:1.6;max-width:420px;margin:0 auto}
+.profile-pill{display:inline-flex;align-items:center;gap:6px;background:var(--gl);
+  color:var(--g);border-radius:50px;padding:6px 14px;font-size:13px;font-weight:500;margin:1rem 0}
+.divl{border:none;border-top:0.5px solid var(--border);margin:2rem 0}
+.notes-t{font-size:17px;font-weight:500;color:var(--text-primary);margin-bottom:.3rem}
+.notes-s{font-size:13px;color:var(--text-secondary);margin-bottom:1.25rem;line-height:1.5}
+.pdf-card{border:0.5px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:1rem}
+.pdf-hdr{background:var(--g);padding:.85rem 1.2rem;display:flex;align-items:center;gap:10px}
+.pdf-hdr-t{color:#fff;font-weight:500;font-size:14px}
+.pdf-hdr-s{color:rgba(255,255,255,.7);font-size:12px}
+.pdf-body{padding:1.1rem 1.2rem}
+.pdf-body p{font-size:13px;color:var(--text-secondary);line-height:1.6;margin-bottom:.9rem}
+.pdf-item{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-secondary);margin-bottom:6px}
+.pdf-item i{color:var(--g);font-size:14px}
+.slbl{font-size:11px;font-weight:500;color:var(--g);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.5rem}
+.profiles-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:1.5rem}
+.prcard{border:0.5px solid var(--border);border-radius:var(--radius);padding:9px 12px;font-size:13px;color:var(--text-secondary)}
+.prcard.ap{border-color:var(--g);background:var(--gl);color:var(--g);font-weight:500}
+.routine{border:0.5px solid var(--border);border-radius:12px;overflow:hidden}
+.rh{background:var(--surface-1);padding:.7rem 1.1rem;border-bottom:.5px solid var(--border)}
+.rh-t{font-size:13px;font-weight:500;color:var(--text-primary)}
+.rh-s{font-size:12px;color:var(--text-secondary)}
+.rblock{padding:.8rem 1.1rem;border-bottom:.5px solid var(--border);display:flex;gap:11px;align-items:flex-start}
+.rblock:last-child{border-bottom:none}
+.rn{width:20px;height:20px;border-radius:50%;background:var(--gl);color:var(--g);
+  font-size:11px;font-weight:500;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.rb-name{font-size:13px;font-weight:500;color:var(--text-primary)}
+.rb-det{font-size:12px;color:var(--text-secondary);margin-top:2px}
+.rb-t{font-size:11px;color:var(--g);font-weight:500;margin-top:3px}
+
+/* NOTA ADOLFO */
+.nota-adolfo{background:var(--surface-1);border:0.5px solid var(--border);border-radius:12px;padding:1.25rem 1.4rem;margin-top:1.5rem}
+.nota-adolfo-hdr{display:flex;align-items:center;gap:8px;margin-bottom:.75rem}
+.nota-ico{width:28px;height:28px;border-radius:50%;background:var(--gl);color:var(--g);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.nota-title{font-size:14px;font-weight:500;color:var(--text-primary)}
+.nota-body{font-size:13px;color:var(--text-secondary);line-height:1.65}
+.nota-body strong{color:var(--text-primary);font-weight:500}
+</style>
+
+<div class="shell">
+  <div class="top-bar">
+    <div class="logo-text">AM Health</div>
+    <div class="pct-label" id="pct">10%</div>
+  </div>
+  <div class="prog"><div class="prog-fill" id="pf" style="width:10%"></div></div>
+  <div class="prog-msg" id="prog-msg">Ya has progresado queriendo cuidarte mejor</div>
+
+  <!-- S1 -->
+  <div class="step on" id="s1">
+    <div class="tag">Empecemos</div>
+    <div class="ttl">Primero, dinos cómo te llamas</div>
+    <div class="sub">Queremos personalizar tu experiencia desde el primer momento.</div>
+    <div class="r2">
+      <div class="g"><label class="lbl">Nombre *</label><input type="text" id="f-nombre" placeholder="Carlos"><div class="err-msg" id="e-nombre">El nombre es obligatorio</div></div>
+      <div class="g"><label class="lbl">Apellidos *</label><input type="text" id="f-apellidos" placeholder="García Martínez"><div class="err-msg" id="e-apellidos">Los apellidos son obligatorios</div></div>
+    </div>
+    <div class="r2">
+      <div class="g"><label class="lbl">Edad *</label><input type="number" id="f-edad" placeholder="34" min="16" max="99"><div class="err-msg" id="e-edad">Introduce una edad válida (16–99)</div></div>
+      <div class="g"><label class="lbl">Sexo *</label><select id="f-sexo"><option value="">Seleccionar</option><option>Hombre</option><option>Mujer</option><option>Prefiero no decirlo</option></select><div class="err-msg" id="e-sexo">Selecciona una opción</div></div>
+    </div>
+    <div class="acts"><button class="bn" onclick="next1()">Continuar</button></div>
+  </div>
+
+  <!-- S2 -->
+  <div class="step" id="s2">
+    <div class="tag">Tu cuerpo</div>
+    <div class="ttl">Cuéntanos un poco sobre tu cuerpo</div>
+    <div class="sub">Usamos estos datos para calibrar la intensidad y la carga de tus rutinas.</div>
+    <div class="r2">
+      <div class="g"><label class="lbl">Altura (cm) *</label><input type="number" id="f-altura" placeholder="175" min="140" max="220"><div class="err-msg" id="e-altura">Introduce una altura válida</div></div>
+      <div class="g"><label class="lbl">Peso (kg) *</label><input type="number" id="f-peso" placeholder="72" min="40" max="200"><div class="err-msg" id="e-peso">Introduce un peso válido</div></div>
+    </div>
+    <div class="g">
+      <label class="lbl">¿Cómo describirías tu nivel de experiencia? *</label>
+      <div class="opts" style="margin-top:5px" id="g-nivel">
+        <button class="ob" onclick="pick(this,'nivel')">Principiante — empiezo a moverme</button>
+        <button class="ob" onclick="pick(this,'nivel')">Intermedio — llevo un tiempo entrenando</button>
+        <button class="ob" onclick="pick(this,'nivel')">Avanzado — tengo una base sólida</button>
+      </div>
+      <div class="err-msg" id="e-nivel">Selecciona tu nivel</div>
+    </div>
+    <div class="acts"><button class="bb-back" onclick="go(1)">Atrás</button><button class="bn" onclick="next2()">Continuar</button></div>
+  </div>
+
+  <!-- S3 -->
+  <div class="step" id="s3">
+    <div class="tag">Tus hábitos</div>
+    <div class="ttl">¿Ya haces deporte?</div>
+    <div class="sub">No hay respuesta incorrecta. Queremos saber desde dónde partimos.</div>
+    <div class="g">
+      <div class="opts" id="g-frec">
+        <button class="ob" onclick="pick(this,'frec')">No, apenas me muevo</button>
+        <button class="ob" onclick="pick(this,'frec')">1 o 2 días a la semana</button>
+        <button class="ob" onclick="pick(this,'frec')">3 a 5 días a la semana</button>
+        <button class="ob" onclick="pick(this,'frec')">Más de 5 días a la semana</button>
+      </div>
+      <div class="err-msg" id="e-frec">Selecciona una opción</div>
+    </div>
+    <div class="g" style="margin-top:1.25rem">
+      <label class="lbl">¿Qué tipo de entrenamiento haces? (puedes elegir varios)</label>
+      <div class="opts2" style="margin-top:5px">
+        <button class="ob" onclick="tog(this,'tipo')">Gimnasio / pesas</button>
+        <button class="ob" onclick="tog(this,'tipo')">Running</button>
+        <button class="ob" onclick="tog(this,'tipo')">Ciclismo</button>
+        <button class="ob" onclick="tog(this,'tipo')">Triatlón</button>
+        <button class="ob" onclick="tog(this,'tipo')">Pádel</button>
+        <button class="ob" onclick="tog(this,'tipo')">Hyrox</button>
+        <button class="ob" onclick="tog(this,'tipo')">Deporte de equipo</button>
+        <button class="ob" onclick="tog(this,'tipo')">Híbrido / variado</button>
+        <button class="ob" onclick="tog(this,'tipo')">Alto rendimiento</button>
+      </div>
+      <input type="text" placeholder="Otro — escríbelo aquí" style="margin-top:8px">
+    </div>
+    <div class="acts"><button class="bb-back" onclick="go(2)">Atrás</button><button class="bn" onclick="next3()">Continuar</button></div>
+  </div>
+
+  <!-- S4 -->
+  <div class="step" id="s4">
+    <div class="tag">Cargas y lesiones</div>
+    <div class="ttl">Hablemos de tu historial físico</div>
+    <div class="sub">Esto nos permite diseñar rutinas que cuiden lo que ya tienes y no pedirte lo que no toca.</div>
+    <div class="g">
+      <label class="lbl">¿Sueles trabajar con cargas? (puedes elegir varios)</label>
+      <div class="opts" style="margin-top:5px">
+        <label class="ck" onclick="this.classList.toggle('on')"><input type="checkbox"><span>Tren superior — brazos, pecho, espalda</span></label>
+        <label class="ck" onclick="this.classList.toggle('on')"><input type="checkbox"><span>Tren inferior — piernas, glúteos</span></label>
+        <label class="ck" onclick="this.classList.toggle('on')"><input type="checkbox"><span>No trabajo habitualmente con cargas</span></label>
+      </div>
+    </div>
+    <div class="g" style="margin-top:1.25rem">
+      <label class="lbl">¿Tienes alguna lesión o zona que debamos tener en cuenta?</label>
+      <div class="opts2" style="margin-top:5px">
+        <label class="ck" id="ck-rodilla" onclick="toggleLesion(this,'Rodilla')"><input type="checkbox"><span>Rodilla</span></label>
+        <label class="ck" id="ck-hombro" onclick="toggleLesion(this,'Hombro')"><input type="checkbox"><span>Hombro</span></label>
+        <label class="ck" id="ck-lumbar" onclick="toggleLesion(this,'Espalda lumbar')"><input type="checkbox"><span>Espalda lumbar</span></label>
+        <label class="ck" id="ck-cadera" onclick="toggleLesion(this,'Cadera')"><input type="checkbox"><span>Cadera</span></label>
+        <label class="ck" id="ck-tobillo" onclick="toggleLesion(this,'Tobillo')"><input type="checkbox"><span>Tobillo</span></label>
+        <label class="ck" id="ck-ninguna" onclick="toggleNinguna(this)"><input type="checkbox"><span>Ninguna</span></label>
+      </div>
+      <input type="text" placeholder="Otra — descríbela brevemente" style="margin-top:8px">
+    </div>
+    <div class="acts"><button class="bb-back" onclick="go(3)">Atrás</button><button class="bn" onclick="go(5)">Continuar</button></div>
+  </div>
+
+  <!-- S5 -->
+  <div class="step" id="s5">
+    <div class="tag">Tus objetivos</div>
+    <div class="ttl">¿Qué quieres conseguir?</div>
+    <div class="sub">Puedes elegir varios. Esto define hacia dónde orientamos cada rutina.</div>
+    <div class="opts2" id="g-obj">
+      <button class="ob" onclick="tog(this,'obj')">Bajar peso</button>
+      <button class="ob" onclick="tog(this,'obj')">Ganar resistencia</button>
+      <button class="ob" onclick="tog(this,'obj')">Ganar músculo</button>
+      <button class="ob" onclick="tog(this,'obj')">Flexibilidad y movilidad</button>
+      <button class="ob" onclick="tog(this,'obj')">Prevenir lesiones</button>
+      <button class="ob" onclick="tog(this,'obj')">Rendimiento deportivo</button>
+      <button class="ob" onclick="tog(this,'obj')">Mejorar postura</button>
+      <button class="ob" onclick="tog(this,'obj')">Bienestar general</button>
+    </div>
+    <div class="err-msg" id="e-obj">Selecciona al menos un objetivo</div>
+    <input type="text" placeholder="Otro objetivo — cuéntanos" style="margin-top:8px">
+    <div class="acts"><button class="bb-back" onclick="go(4)">Atrás</button><button class="bn" onclick="next5()">Continuar</button></div>
+  </div>
+
+  <!-- S6 -->
+  <div class="step" id="s6">
+    <div class="tag">Tu meta</div>
+    <div class="ttl">Ponte una meta concreta a 3 meses</div>
+    <div class="sub">Las metas concretas se cumplen mejor que las vagas. "En tres meses me gustaría ser capaz de..."</div>
+    <div class="g">
+      <textarea id="f-meta" placeholder="Ej. correr 10 km sin parar, hacer mi primera dominada, llegar a la temporada sin lesionarme..."></textarea>
+      <div class="err-msg" id="e-meta">Escribe tu meta, aunque sea breve</div>
+    </div>
+    <div class="acts"><button class="bb-back" onclick="go(5)">Atrás</button><button class="bn" onclick="next6()">Continuar</button></div>
+  </div>
+
+  <!-- S7 -->
+  <div class="step" id="s7">
+    <div class="tag">Tu tiempo</div>
+    <div class="ttl">¿Cuánto puedes dedicar a cada sesión?</div>
+    <div class="sub">Seamos realistas. La mejor rutina es la que puedes cumplir.</div>
+    <div class="opts" id="g-tiempo">
+      <button class="ob" onclick="pick(this,'tiempo')">20 a 30 min — sesiones cortas y efectivas</button>
+      <button class="ob" onclick="pick(this,'tiempo')">45 min — el punto medio perfecto</button>
+      <button class="ob" onclick="pick(this,'tiempo')">60 min — sesiones completas</button>
+      <button class="ob" onclick="pick(this,'tiempo')">Más de 60 min — sin prisa</button>
+    </div>
+    <div class="err-msg" id="e-tiempo">Selecciona una opción</div>
+    <div class="acts"><button class="bb-back" onclick="go(6)">Atrás</button><button class="bn" onclick="next7()">Continuar</button></div>
+  </div>
+
+  <!-- S8 -->
+  <div class="step" id="s8">
+    <div class="tag">Registro</div>
+    <div class="ttl">Ya casi está. Solo necesitamos tus datos</div>
+    <div class="sub">Te enviaremos tu perfil personalizado y tu primer entreno. Sin spam, prometido.</div>
+    <div class="g"><label class="lbl">Correo electrónico *</label><input type="email" id="f-email" placeholder="tucorreo@ejemplo.com"><div class="err-msg" id="e-email">Introduce un email válido</div></div>
+    <div class="g"><label class="lbl">Teléfono (opcional)</label><input type="tel" id="f-tel" placeholder="+34 600 000 000"></div>
+    <div class="g" style="margin-top:.5rem">
+      <label class="ck" id="ck-terms" onclick="this.classList.toggle('on')"><input type="checkbox" id="f-terms"><span style="font-size:13px;color:var(--text-secondary)">Acepto recibir mi perfil personalizado y comunicaciones de AM Health. Puedo darme de baja cuando quiera.</span></label>
+      <div class="err-msg" id="e-terms">Debes aceptar para continuar</div>
+    </div>
+    <div class="acts"><button class="bb-back" onclick="go(7)">Atrás</button><button class="bn" onclick="next8()">Crear mi perfil</button></div>
+  </div>
+
+  <!-- S9 Plan -->
+  <div class="step" id="s9">
+    <div class="tag">Elige tu plan</div>
+    <div class="ttl">¿Cómo quieres entrenar?</div>
+    <div class="sub">Dos formas de acceder a la biblioteca de entrenos de Adolfo Madrid.</div>
+    <div class="pgrid">
+      <div class="pc">
+        <div class="pname">Plan rutina</div>
+        <div class="pprice">12€ <span>/ mes</span></div>
+        <div class="pdesc">Recibe un entreno semanal personalizado. Sin tener que decidir nada.</div>
+        <div class="pf"><i class="ti ti-check" aria-hidden="true"></i> Entreno semanal personalizado</div>
+        <div class="pf"><i class="ti ti-check" aria-hidden="true"></i> Adaptado a tu perfil y objetivos</div>
+        <div class="pf"><i class="ti ti-check" aria-hidden="true"></i> Vídeo de cada ejercicio</div>
+        <div class="pf"><i class="ti ti-check" aria-hidden="true"></i> PDF de tu perfil asignado</div>
+        <button class="pbtn" onclick="openStripe('Plan rutina','12')">Elegir este plan</button>
+      </div>
+      <div class="pc feat">
+        <div class="pbadge">Más completo</div>
+        <div class="pname">Plan biblioteca</div>
+        <div class="pprice">20€ <span>/ mes</span></div>
+        <div class="pdesc">Accede a toda la base de datos y crea tus propias rutinas.</div>
+        <div class="pf"><i class="ti ti-check" aria-hidden="true"></i> Todo del plan rutina</div>
+        <div class="pf"><i class="ti ti-check" aria-hidden="true"></i> Biblioteca completa de ejercicios</div>
+        <div class="pf"><i class="ti ti-check" aria-hidden="true"></i> Crea tus propias rutinas</div>
+        <div class="pf"><i class="ti ti-check" aria-hidden="true"></i> Filtra por bloque y objetivo</div>
+        <button class="pbtn" onclick="openStripe('Plan biblioteca','20')">Elegir este plan</button>
+      </div>
+    </div>
+    <div class="later-link"><button onclick="showTY()">Lo valoraré más tarde</button></div>
+    <div class="acts" style="justify-content:center;margin-top:.5rem"><button class="bb-back" onclick="go(8)">Atrás</button></div>
+  </div>
+
+  <!-- TY -->
+  <div class="ty" id="ty">
+    <div class="ty-head">
+      <div class="ty-ico"><i class="ti ti-check" aria-hidden="true"></i></div>
+      <div class="ty-t" id="ty-name">¡Bienvenido a AM Health!</div>
+      <div class="profile-pill"><i class="ti ti-user" aria-hidden="true"></i><span id="ty-profile">Perfil asignado: Activo general</span></div>
+      <div class="ty-s">Tu perfil está creado. En breve recibirás en tu correo el PDF personalizado con tu plan asignado y un entreno de muestra.</div>
+    </div>
+
+    <hr class="divl">
+    <div class="notes-t" style="margin-bottom:.3rem">Elige tu plan</div>
+    <div class="notes-s">Empieza hoy. Puedes cancelar cuando quieras.</div>
+    <div class="pgrid">
+      <div class="pc">
+        <div class="pname">Plan rutina</div>
+        <div class="pprice">12€ <span>/ mes</span></div>
+        <div class="pdesc">Un entreno semanal diseñado para ti. Sin decidir nada.</div>
+        <div class="pf"><i class="ti ti-check" aria-hidden="true"></i> Entreno semanal personalizado</div>
+        <div class="pf"><i class="ti ti-check" aria-hidden="true"></i> Vídeo de cada ejercicio</div>
+        <div class="pf"><i class="ti ti-check" aria-hidden="true"></i> PDF de tu perfil</div>
+        <button class="pbtn" onclick="openStripe('Plan rutina','12')">Empezar por 12€/mes</button>
+      </div>
+      <div class="pc feat">
+        <div class="pbadge">Más completo</div>
+        <div class="pname">Plan biblioteca</div>
+        <div class="pprice">20€ <span>/ mes</span></div>
+        <div class="pdesc">Acceso completo. Crea tus propias rutinas o recibe las de Adolfo.</div>
+        <div class="pf"><i class="ti ti-check" aria-hidden="true"></i> Todo del plan rutina</div>
+        <div class="pf"><i class="ti ti-check" aria-hidden="true"></i> Biblioteca completa</div>
+        <div class="pf"><i class="ti ti-check" aria-hidden="true"></i> Rutinas propias</div>
+        <button class="pbtn" onclick="openStripe('Plan biblioteca','20')">Empezar por 20€/mes</button>
+      </div>
+    </div>
+
+    <hr class="divl">
+    <div class="notes-t">Tu PDF personalizado</div>
+    <div class="notes-s">Basándonos en tus respuestas te asignamos uno de los 6 perfiles de AM Health. Recibirás un documento diseñado específicamente para ti.</div>
+
+    <div class="pdf-card">
+      <div class="pdf-hdr">
+        <i class="ti ti-file-description" aria-hidden="true" style="color:rgba(255,255,255,.8);font-size:18px"></i>
+        <div>
+          <div class="pdf-hdr-t" id="pdf-profile-name">Perfil: Activo general</div>
+          <div class="pdf-hdr-s" id="pdf-profile-sub">Nivel intermedio · Objetivos: Resistencia, Prevenir lesiones</div>
+        </div>
+      </div>
+      <div class="pdf-body">
+        <p id="pdf-desc">Llevas un tiempo moviéndote y tienes base. El siguiente paso es estructurar tu entrenamiento para que cada sesión tenga un propósito claro y sostenible.</p>
+        <div class="slbl" style="margin-bottom:.4rem">El PDF incluye</div>
+        <div class="pdf-item"><i class="ti ti-award" aria-hidden="true"></i> Enhorabuena por tu perfil y por dar el paso</div>
+        <div class="pdf-item"><i class="ti ti-user-check" aria-hidden="true"></i> Explicación de tu perfil asignado y por qué</div>
+        <div class="pdf-item"><i class="ti ti-list-check" aria-hidden="true"></i> Qué bloques de entrenamiento aplican a tu caso</div>
+        <div class="pdf-item"><i class="ti ti-chart-line" aria-hidden="true"></i> Qué puedes esperar en las próximas semanas</div>
+        <div class="pdf-item"><i class="ti ti-dumbbell" aria-hidden="true"></i> Ejemplo de rutina completa acorde a tu perfil</div>
+        <div class="pdf-item"><i class="ti ti-star" aria-hidden="true"></i> Comparativa de planes y ventajas de cada uno</div>
+      </div>
+    </div>
+
+    <div class="slbl" style="margin-bottom:.5rem">Los 6 perfiles posibles</div>
+    <div class="profiles-grid" id="profiles-grid">
+      <div class="prcard" data-p="0">Principiante sin deporte</div>
+      <div class="prcard" data-p="1">Activo general</div>
+      <div class="prcard" data-p="2">Corredor / ciclista / triatleta</div>
+      <div class="prcard" data-p="3">Gimnasio y cargas</div>
+      <div class="prcard" data-p="4">Deportista con lesión</div>
+      <div class="prcard" data-p="5">Alto rendimiento / Hyrox</div>
+    </div>
+
+    <hr class="divl">
+    <div class="notes-t" style="margin-bottom:.3rem">Ejemplo de rutina de tu PDF</div>
+    <div class="notes-s" id="routine-sub">Así se vería una sesión tipo. En el plan completo cada bloque incluye vídeo y descripción detallada.</div>
+    <div class="routine" id="routine-example"></div>
+
+    <!-- NOTA PARA ADOLFO -->
+    <div class="nota-adolfo">
+      <div class="nota-adolfo-hdr">
+        <div class="nota-ico"><i class="ti ti-info-small" aria-hidden="true"></i></div>
+        <div class="nota-title">Nota de desarrollo — para Adolfo</div>
+      </div>
+      <div class="nota-body">
+        Esta sección es un <strong>borrador de trabajo</strong>. En la versión definitiva, los 6 PDFs serán documentos reales diseñados por Adolfo y el equipo de AM Health. Cada uno tendrá:<br><br>
+        · <strong>Portada personalizada</strong> con el nombre del usuario y su perfil asignado<br>
+        · <strong>Mensaje de bienvenida</strong> de Adolfo en primera persona<br>
+        · <strong>Explicación clínica del perfil</strong>: qué significa, qué patrones físicos tiene y qué hace AM Health para optimizarlo<br>
+        · <strong>Rutina de ejemplo semanal completa</strong>: cada ejercicio con foto o QR al vídeo correspondiente<br>
+        · <strong>Consejos preventivos específicos</strong> según el perfil (lesiones frecuentes, zonas a vigilar)<br>
+        · <strong>Cierre con comparativa de planes</strong> y llamada a la acción para suscribirse<br><br>
+        La asignación de perfil se hace automáticamente en base a: nivel de experiencia + tipo de deporte + si hay lesión activa. <strong>La automatización del envío semanal de entrenos se implementará en una segunda fase</strong>, una vez los usuarios tengan su plan activo.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STRIPE MODAL -->
+<div class="stripe-modal-bg" id="stripe-bg">
+  <div class="stripe-box">
+    <button class="stripe-close" onclick="closeStripe()"><i class="ti ti-x" aria-hidden="true"></i></button>
+    <div class="stripe-notice">
+      <strong>Esto es un ejemplo de pasarela de pago.</strong> Stripe no está integrado aún — no hace falta rellenar ningún campo ni se realizará ningún cobro. Es solo una muestra visual del flujo de pago.
+    </div>
+    <div class="stripe-logo"><i class="ti ti-lock" aria-hidden="true"></i> Powered by Stripe</div>
+    <div class="stripe-title" id="stripe-plan-name">Plan rutina</div>
+    <div class="stripe-sub" id="stripe-plan-price">12,00 € / mes — AM Health</div>
+    <div class="stripe-field"><label class="stripe-lbl">Número de tarjeta</label><input class="stripe-input" placeholder="1234 1234 1234 1234" maxlength="19" oninput="fmtCard(this)"></div>
+    <div class="stripe-row">
+      <div class="stripe-field"><label class="stripe-lbl">Caducidad</label><input class="stripe-input" placeholder="MM / AA" maxlength="7" oninput="fmtExp(this)"></div>
+      <div class="stripe-field"><label class="stripe-lbl">CVC</label><input class="stripe-input" placeholder="123" maxlength="3"></div>
+    </div>
+    <div class="stripe-field"><label class="stripe-lbl">Nombre en la tarjeta</label><input class="stripe-input" id="stripe-name-field" placeholder="Carlos García"></div>
+    <button class="stripe-btn" onclick="fakeCharge()">Suscribirme</button>
+    <div class="stripe-secure"><i class="ti ti-lock" aria-hidden="true"></i> Pago seguro con cifrado SSL</div>
+  </div>
+</div>
+
+<script>
+const data={};
+let cur=1;
+const lesiones=[];
+
+const msgs={
+  1:"Ya has progresado queriendo cuidarte mejor",
+  2:"Perfecto. Ahora conozcamos tu cuerpo",
+  3:"Bien. Vamos a ver tus hábitos actuales",
+  4:"Genial. Hablemos de tu historial físico",
+  5:"Casi allí. ¿Qué quieres conseguir?",
+  6:"Muy bien. Pon una meta que te motive",
+  7:"Un dato más sobre tu disponibilidad",
+  8:"Todo listo. Solo faltan tus datos de contacto",
+  9:"Elige cómo quieres acceder a tus entrenos"
+};
+
+const profiles=[
+  {name:"Principiante sin deporte",sub:"Nivel principiante · Poca actividad previa",desc:"Llevas tiempo pensando en empezar. Este plan te da una base real desde cero, sin agobios.",routine:[
+    {n:1,name:"Movilidad",det:"Rotaciones de cadera, movilidad torácica, activación de pie",t:"6 min"},
+    {n:2,name:"Calentamiento",det:"Marcha activa, activación glúteo y core",t:"6 min"},
+    {n:3,name:"Core",det:"Dead bug, puente de glúteo, plancha frontal — 3 series",t:"8 min"},
+    {n:4,name:"Prevención",det:"Control articular de rodilla, tobillo y cadera",t:"7 min"},
+    {n:5,name:"Estiramientos",det:"Cadena posterior, psoas, pectoral — 30\" por posición",t:"5 min"}]},
+  {name:"Activo general",sub:"Nivel intermedio · Entrenamiento variado",desc:"Llevas un tiempo moviéndote y tienes base. El siguiente paso es estructurar y dar intención a cada sesión.",routine:[
+    {n:1,name:"Movilidad",det:"Rotaciones de cadera, movilidad torácica, tobillo",t:"5 min"},
+    {n:2,name:"Calentamiento",det:"Activación glúteo, core, carrera suave progresiva",t:"7 min"},
+    {n:3,name:"Core",det:"Dead bug, plancha lateral, pallof press — 3 series",t:"8 min"},
+    {n:4,name:"Fuerza MMII",det:"Split squat, peso muerto rumano, step up — 3×10",t:"15 min"},
+    {n:5,name:"Prevención",det:"Nórdicos excéntricos, apertura cadera, control tobillo",t:"6 min"},
+    {n:6,name:"Estiramientos",det:"Cadena posterior, psoas, pectoral — 30\"",t:"4 min"}]},
+  {name:"Corredor / ciclista / triatleta",sub:"Nivel intermedio-avanzado · Deporte de resistencia",desc:"Entrenas mucho pero sin la base preventiva. Este plan protege lo que más usas para que llegues entero al día de la carrera.",routine:[
+    {n:1,name:"Movilidad",det:"Apertura cadera, rotación torácica, tobillo específico",t:"6 min"},
+    {n:2,name:"Calentamiento",det:"Técnica de carrera, activación glúteo medio, saltos suaves",t:"7 min"},
+    {n:3,name:"Prevención",det:"Nórdicos, trabajo de aductores, control de frenada",t:"10 min"},
+    {n:4,name:"Fuerza MMII",det:"Peso muerto unilateral, step down, split squat — 3×8",t:"12 min"},
+    {n:5,name:"Pliometría",det:"Saltos bilaterales, reactividad, cambio de dirección",t:"7 min"},
+    {n:6,name:"Estiramientos + RPG",det:"Cadena posterior, sóleo, cuadrado lumbar",t:"5 min"}]},
+  {name:"Gimnasio y cargas",sub:"Nivel intermedio-avanzado · Entrenamiento con carga",desc:"Tienes base de fuerza. Añadimos movilidad, prevención y control articular para que la carga no pase factura.",routine:[
+    {n:1,name:"Movilidad",det:"Hombro, cadera, columna — movilidad activa con carga ligera",t:"6 min"},
+    {n:2,name:"Calentamiento",det:"Activación rotador manguito, core anticipatorio, glúteo",t:"6 min"},
+    {n:3,name:"Core",det:"Ab wheel, bird dog con carga, anti-rotación — 3 series",t:"9 min"},
+    {n:4,name:"Fuerza MMII + MMSS",det:"Sentadilla búlgara, press banca, jalón — 4×6-8",t:"18 min"},
+    {n:5,name:"Prevención",det:"Manguito rotador, excéntrico isquios, estabilidad lumbar",t:"7 min"},
+    {n:6,name:"Estiramientos",det:"Pectoral, bíceps femoral, psoas-ilíaco — 30\"",t:"4 min"}]},
+  {name:"Deportista con lesión",sub:"Cualquier nivel · Zona comprometida activa",desc:"Tienes una zona que cuidar. Todo el plan se diseña alrededor de ella: cargamos el cuerpo sin sobrecargar lo que ya está al límite.",routine:[
+    {n:1,name:"Movilidad",det:"Movilidad específica adaptada — evitando zona comprometida",t:"7 min"},
+    {n:2,name:"Calentamiento",det:"Activación suave, propioceptivo, calor articular progresivo",t:"6 min"},
+    {n:3,name:"Core",det:"Plancha, dead bug, estabilidad lumbopélvica — 3 series",t:"9 min"},
+    {n:4,name:"Prevención",det:"Excéntrico controlado, estabilizadores, control articular",t:"12 min"},
+    {n:5,name:"RPG",det:"Reeducación postural global — cadenas musculares compensadas",t:"8 min"},
+    {n:6,name:"Estiramientos",det:"Global y específico por zona — 45\" por posición",t:"5 min"}]},
+  {name:"Alto rendimiento / Hyrox",sub:"Nivel avanzado · Alto volumen e intensidad",desc:"Tu cuerpo aguanta mucho. El reto es mantenerlo así. Este plan complementa tu entrenamiento con prevención de alto nivel y pliometría específica.",routine:[
+    {n:1,name:"Movilidad",det:"Tobillo, cadera, hombro — secuencia completa activa",t:"6 min"},
+    {n:2,name:"Calentamiento",det:"Técnica de carrera, aceleraciones 10-20m, reactividad",t:"8 min"},
+    {n:3,name:"Core",det:"Anti-extensión, anti-rotación, isométrico — 3 series",t:"9 min"},
+    {n:4,name:"Velocidad y pliometría",det:"Sprint 20-30m, saltos reactivos, cambios 45/90°",t:"12 min"},
+    {n:5,name:"Trabajo metabólico",det:"Circuito intermitente, farmer walk, sled push",t:"10 min"},
+    {n:6,name:"Prevención + estiramientos",det:"Excéntrico isquios, sóleo, RPG cadena posterior",t:"6 min"}]}
+];
+
+function profileFor(d){
+  if(d.lesion) return 4;
+  const tipo=d.tipo||[];
+  if(tipo.some(t=>['Running','Ciclismo','Triatlón'].includes(t))) return 2;
+  if(tipo.some(t=>['Hyrox','Alto rendimiento'].includes(t))) return 5;
+  if(tipo.some(t=>['Gimnasio / pesas'].includes(t))&&(d.nivel||'').includes('Avanzado')) return 3;
+  if((d.nivel||'').includes('Principiante')) return 0;
+  return 1;
+}
+
+function setPct(n){
+  const pct=Math.round(10+(n-1)*(90/8));
+  document.getElementById('pf').style.width=pct+'%';
+  document.getElementById('pct').textContent=pct+'%';
+  document.getElementById('prog-msg').textContent=msgs[n]||'';
+}
+
+function go(n){
+  document.getElementById('s'+cur).classList.remove('on');
+  cur=n;
+  document.getElementById('s'+cur).classList.add('on');
+  setPct(cur);
+}
+
+function showTY(){
+  document.getElementById('s'+cur)&&document.getElementById('s'+cur).classList.remove('on');
+  document.getElementById('ty').classList.add('on');
+  document.getElementById('pf').style.width='100%';
+  document.getElementById('pct').textContent='100%';
+  document.getElementById('prog-msg').textContent='¡Perfil completado!';
+
+  const pidx=profileFor(data);
+  const p=profiles[pidx];
+  data.profile=pidx;
+
+  document.getElementById('ty-name').textContent='¡Bienvenido'+(data.nombre?', '+data.nombre:'')+'!';
+  document.getElementById('ty-profile').textContent='Perfil asignado: '+p.name;
+  document.getElementById('pdf-profile-name').textContent='Perfil: '+p.name;
+  document.getElementById('pdf-profile-sub').textContent=p.sub;
+  document.getElementById('pdf-desc').textContent=p.desc;
+  document.getElementById('routine-sub').textContent='Sesión tipo para el perfil "'+p.name+'". En el plan completo cada bloque lleva vídeo y descripción detallada.';
+
+  document.querySelectorAll('.prcard').forEach((c,i)=>c.classList.toggle('ap',i===pidx));
+
+  document.getElementById('routine-example').innerHTML=p.routine.map(r=>
+    `<div class="rblock"><div class="rn">${r.n}</div><div><div class="rb-name">${r.name}</div><div class="rb-det">${r.det}</div><div class="rb-t">${r.t}</div></div></div>`
+  ).join('');
+
+  if(data.nombre) document.getElementById('stripe-name-field').value=data.nombre+' '+(data.apellidos||'');
+}
+
+function err(id,show){
+  const el=document.getElementById('e-'+id);
+  if(el) el.classList.toggle('show',show);
+  const fi=document.getElementById('f-'+id)||document.getElementById('g-'+id);
+  if(fi) fi.classList.toggle('err',show);
+}
+function pick(btn,group){
+  btn.closest('[id^="g-"]').querySelectorAll('.ob').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  data[group]=btn.textContent.trim();
+}
+function tog(btn,group){
+  btn.classList.toggle('on');
+  if(!data[group]) data[group]=[];
+  const t=btn.textContent.trim();
+  if(btn.classList.contains('on')){if(!data[group].includes(t))data[group].push(t);}
+  else{data[group]=data[group].filter(x=>x!==t);}
+}
+function toggleLesion(lbl,name){
+  lbl.classList.toggle('on');
+  const idx=lesiones.indexOf(name);
+  if(lbl.classList.contains('on')){if(idx===-1)lesiones.push(name);}
+  else{if(idx>-1)lesiones.splice(idx,1);}
+  data.lesion=lesiones.length>0&&!lesiones.includes('Ninguna');
+}
+function toggleNinguna(lbl){
+  lbl.classList.toggle('on');
+  if(lbl.classList.contains('on')){
+    ['ck-rodilla','ck-hombro','ck-lumbar','ck-cadera','ck-tobillo'].forEach(id=>{
+      const el=document.getElementById(id);
+      if(el){el.classList.remove('on');el.querySelector('input').checked=false;}
+    });
+    lesiones.length=0;data.lesion=false;
+  }
+}
+
+function next1(){
+  const nom=document.getElementById('f-nombre').value.trim();
+  const ape=document.getElementById('f-apellidos').value.trim();
+  const edad=parseInt(document.getElementById('f-edad').value);
+  const sexo=document.getElementById('f-sexo').value;
+  let ok=true;
+  err('nombre',!nom);if(!nom)ok=false;else data.nombre=nom;
+  err('apellidos',!ape);if(!ape)ok=false;else data.apellidos=ape;
+  err('edad',!edad||edad<16||edad>99);if(!edad||edad<16||edad>99)ok=false;else data.edad=edad;
+  err('sexo',!sexo);if(!sexo)ok=false;else data.sexo=sexo;
+  if(ok)go(2);
+}
+function next2(){
+  const alt=parseInt(document.getElementById('f-altura').value);
+  const pes=parseInt(document.getElementById('f-peso').value);
+  const niv=data.nivel;
+  let ok=true;
+  err('altura',!alt||alt<140||alt>220);if(!alt||alt<140||alt>220)ok=false;else data.altura=alt;
+  err('peso',!pes||pes<40||pes>200);if(!pes||pes<40||pes>200)ok=false;else data.peso=pes;
+  err('nivel',!niv);if(!niv)ok=false;
+  if(ok)go(3);
+}
+function next3(){const frec=data.frec;err('frec',!frec);if(frec)go(4);}
+function next5(){const obj=data.obj&&data.obj.length>0;err('obj',!obj);if(obj)go(6);}
+function next6(){const m=document.getElementById('f-meta').value.trim();err('meta',!m);if(m){data.meta=m;go(7);}}
+function next7(){const t=data.tiempo;err('tiempo',!t);if(t)go(8);}
+function next8(){
+  const em=document.getElementById('f-email').value.trim();
+  const validE=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em);
+  const terms=document.getElementById('f-terms').checked;
+  let ok=true;
+  err('email',!validE);if(!validE)ok=false;else data.email=em;
+  document.getElementById('e-terms').classList.toggle('show',!terms);
+  if(!terms)ok=false;
+  if(ok)go(9);
+}
+
+function openStripe(plan,price){
+  document.getElementById('stripe-plan-name').textContent=plan;
+  document.getElementById('stripe-plan-price').textContent=price+',00 € / mes — AM Health';
+  document.getElementById('stripe-bg').classList.add('show');
+}
+function closeStripe(){document.getElementById('stripe-bg').classList.remove('show');}
+function fmtCard(el){let v=el.value.replace(/\D/g,'').substring(0,16);el.value=v.match(/.{1,4}/g)?.join(' ')||v;}
+function fmtExp(el){let v=el.value.replace(/\D/g,'').substring(0,4);if(v.length>=2)v=v.substring(0,2)+' / '+v.substring(2);el.value=v;}
+function fakeCharge(){
+  const btn=document.querySelector('.stripe-btn');
+  btn.textContent='Procesando...';btn.disabled=true;
+  setTimeout(()=>{
+    document.getElementById('stripe-bg').classList.remove('show');
+    btn.textContent='Suscribirme';btn.disabled=false;
+    alert('✓ ¡Suscripción activada!\nRecibirás un email de confirmación en '+(data.email||'tu correo'));
+  },1800);
+}
+document.getElementById('stripe-bg').addEventListener('click',function(e){if(e.target===this)closeStripe();});
+</script>
